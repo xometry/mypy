@@ -1376,7 +1376,7 @@ def analyze_typeddict_access(
             # Since we can get this during `a['key'] = ...`
             # it is safe to assume that the context is `IndexExpr`.
             item_type, key_names = mx.chk.expr_checker.visit_typeddict_index_expr(
-                typ, mx.context.index, setitem=True
+                typ, mx.context.index, setitem=True, is_rvalue=False
             )
             assigned_readonly_keys = typ.readonly_keys & key_names
             if assigned_readonly_keys and not mx.suppress_errors:

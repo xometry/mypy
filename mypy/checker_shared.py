@@ -110,7 +110,12 @@ class ExpressionCheckerSharedApi:
 
     @abstractmethod
     def visit_typeddict_index_expr(
-        self, td_type: TypedDictType, index: Expression, setitem: bool = False
+        self,
+        td_type: TypedDictType,
+        index: Expression,
+        setitem: bool = False,
+        *,
+        is_rvalue: bool,
     ) -> tuple[Type, set[str]]:
         raise NotImplementedError
 

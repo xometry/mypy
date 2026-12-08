@@ -1881,7 +1881,8 @@ c_key: Literal["c"]
 d: Outer
 
 reveal_type(d[a_key])         # N: Revealed type is "builtins.int"
-reveal_type(d[b_key])         # N: Revealed type is "builtins.str"
+reveal_type(d[b_key])         # N: Revealed type is "builtins.str" \
+                              # E: TypedDict "Outer" key "b" is not required and might not be present.
 d[c_key]                      # E: TypedDict "Outer" has no key "c"
 
 reveal_type(d.get(a_key, u))  # N: Revealed type is "builtins.int"
