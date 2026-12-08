@@ -4447,7 +4447,7 @@ class ExpressionChecker(ExpressionVisitor[Type], ExpressionCheckerSharedApi):
             else:
                 return self.nonliteral_tuple_index_helper(left_type, index)
         elif isinstance(left_type, TypedDictType):
-            return self.visit_typeddict_index_expr(left_type, e.index)[0]
+            return self.visit_typeddict_index_expr(left_type, e.index, is_rvalue=True)[0]
         elif isinstance(left_type, FunctionLike) and left_type.is_type_obj():
             if left_type.type_object().is_enum:
                 return self.visit_enum_index_expr(left_type.type_object(), e.index, e)
@@ -4633,7 +4633,12 @@ class ExpressionChecker(ExpressionVisitor[Type], ExpressionCheckerSharedApi):
         return make_simplified_union(items)
 
     def visit_typeddict_index_expr(
-        self, td_type: TypedDictType, index: Expression, setitem: bool = False
+        self,
+        td_type: TypedDictType,
+        index: Expression,
+        setitem: bool = False,
+        *,
+        is_rvalue: bool,
     ) -> tuple[Type, set[str]]:
         if isinstance(index, StrExpr):
             key_names = [index.value]
@@ -4666,6 +4671,8 @@ class ExpressionChecker(ExpressionVisitor[Type], ExpressionCheckerSharedApi):
                 self.msg.typeddict_key_not_found(td_type, key_name, index, setitem)
                 return AnyType(TypeOfAny.from_error), set()
             else:
+                if is_rvalue and not td_type.is_required(key_name):
+                    self.msg.typeddict_key_not_required(td_type, key_name, index)
                 value_types.append(value_type)
         return make_simplified_union(value_types), set(key_names)
 

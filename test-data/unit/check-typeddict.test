@@ -1200,7 +1200,8 @@ d: D
 reveal_type(d.get('x', {})) # N: Revealed type is "TypedDict('__main__.C', {'a'?: builtins.int})"
 reveal_type(d.get('x', None)) # N: Revealed type is "Union[TypedDict('__main__.C', {'a': builtins.int}), None]"
 reveal_type(d.get('x', {}).get('a')) # N: Revealed type is "Union[builtins.int, None]"
-reveal_type(d.get('x', {})['a']) # N: Revealed type is "builtins.int"
+reveal_type(d.get('x', {})['a']) # N: Revealed type is "builtins.int" \
+                                 # E: TypedDict "C" key "a" is not required and might not be present.
 [builtins fixtures/dict.pyi]
 [typing fixtures/typing-typeddict.pyi]
 
@@ -1213,7 +1214,8 @@ d: D
 reveal_type(d.get('x', {}))  # N: Revealed type is "TypedDict('__main__.C', {'a'?: builtins.int})"
 reveal_type(d.get('x', None))  # N: Revealed type is "TypedDict('__main__.C', {'a'?: builtins.int})"
 reveal_type(d.get('x', {}).get('a')) # N: Revealed type is "Union[builtins.int, None]"
-reveal_type(d.get('x', {})['a']) # N: Revealed type is "builtins.int"
+reveal_type(d.get('x', {})['a']) # N: Revealed type is "builtins.int" \
+                                 # E: TypedDict "C" key "a" is not required and might not be present.
 [builtins fixtures/dict.pyi]
 [typing fixtures/typing-typeddict.pyi]
 
@@ -1239,7 +1241,8 @@ d: D
 reveal_type(d.get('x', {}))  # N: Revealed type is "TypedDict('__main__.C', {'a'?: builtins.int})"
 reveal_type(d.get('x', None))  # N: Revealed type is "Union[TypedDict('__main__.C', {'a'?: builtins.int}), None]"
 reveal_type(d.get('x', {}).get('a')) # N: Revealed type is "Union[builtins.int, None]"
-reveal_type(d.get('x', {})['a']) # N: Revealed type is "builtins.int"
+reveal_type(d.get('x', {})['a']) # N: Revealed type is "builtins.int" \
+                                 # E: TypedDict "C" key "a" is not required and might not be present.
 [builtins fixtures/dict.pyi]
 [typing fixtures/typing-typeddict.pyi]
 
@@ -1373,8 +1376,10 @@ f(D(x='')) # E: Incompatible types (expression has type "str", TypedDict item "x
 from typing import TypedDict
 D = TypedDict('D', {'x': int, 'y': str}, total=False)
 d: D
-reveal_type(d['x']) # N: Revealed type is "builtins.int"
-reveal_type(d['y']) # N: Revealed type is "builtins.str"
+reveal_type(d['x']) # N: Revealed type is "builtins.int" \
+                    # E: TypedDict "D" key "x" is not required and might not be present.
+reveal_type(d['y']) # N: Revealed type is "builtins.str" \
+                    # E: TypedDict "D" key "y" is not required and might not be present.
 reveal_type(d.get('x')) # N: Revealed type is "Union[builtins.int, None]"
 reveal_type(d.get('y')) # N: Revealed type is "Union[builtins.str, None]"
 [builtins fixtures/dict.pyi]
@@ -2813,6 +2818,36 @@ from typing import NotRequired
 Foo = TypedDict("Foo", {"a.x": NotRequired[int]})
 [typing fixtures/typing-typeddict.pyi]
 
+[case testCannotGetItemNotRequired]
+from typing import TypedDict
+from typing import NotRequired
+TaggedPoint = TypedDict('TaggedPoint', {'x': int, 'y': NotRequired[int]})
+p: TaggedPoint
+p['y']  # E: TypedDict "TaggedPoint" key "y" is not required and might not be present.
+[typing fixtures/typing-typeddict.pyi]
+
+[case testCannotGetItemNotTotal]
+from typing import TypedDict
+TaggedPoint = TypedDict('TaggedPoint', {'x': int, 'y': int}, total=False)
+p: TaggedPoint
+p['y']  # E: TypedDict "TaggedPoint" key "y" is not required and might not be present.
+[typing fixtures/typing-typeddict.pyi]
+
+[case testCanSetItemNotRequired]
+from typing import TypedDict
+from typing import NotRequired
+TaggedPoint = TypedDict('TaggedPoint', {'x': int, 'y': NotRequired[int]})
+p: TaggedPoint
+p['y'] = 1
+[typing fixtures/typing-typeddict.pyi]
+
+[case testCanSetItemNotTotal]
+from typing import TypedDict
+TaggedPoint = TypedDict('TaggedPoint', {'x': int, 'y': int}, total=False)
+p: TaggedPoint
+p['y'] = 1
+[typing fixtures/typing-typeddict.pyi]
+
 -- Union dunders
 
 [case testTypedDictUnionGetItem]
@@ -3698,8 +3733,10 @@ class Bar(Foo[T], total=False):
     other: str
 
 b: Bar[int]
-reveal_type(b["a"])  # N: Revealed type is "Union[builtins.str, None]"
-reveal_type(b["g"])  # N: Revealed type is "Union[builtins.int, None]"
+reveal_type(b["a"])  # N: Revealed type is "Union[builtins.str, None]" \
+                     # E: TypedDict "Bar[int]" key "a" is not required and might not be present.
+reveal_type(b["g"])  # N: Revealed type is "Union[builtins.int, None]" \
+                     # E: TypedDict "Bar[int]" key "g" is not required and might not be present.
 [builtins fixtures/dict.pyi]
 [typing fixtures/typing-typeddict.pyi]
 
